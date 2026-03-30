@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${project.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+            <li class="breadcrumb-item active" th:text="${project.name}">Project</li>
+        </ol>
+    </nav>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Project Header -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h4 th:text="${project.name}">Project Name</h4>
+            <p class="text-muted" th:text="${project.description ?: 'No description'}"></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/projects/{id}/diagrams/usecase(id=${project.id})}"
+               class="btn btn-sm btn-outline-info">Use Case Diagram</a>
+            <a th:href="@{/projects/{id}/diagrams/classdiagram(id=${project.id})}"
+               class="btn btn-sm btn-outline-info">Class Diagram</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- ===== ACTORS SECTION ===== -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Actors</strong>
+                    <a th:href="@{/projects/{id}/actors/new(id=${project.id})}"
+                       class="btn btn-sm btn-primary">+ Add</a>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${project.actors.empty}" class="p-3 text-muted small">No actors yet.</div>
+                    <ul class="list-group list-group-flush" th:unless="${project.actors.empty}">
+                        <li class="list-group-item d-flex justify-content-between align-items-center"
+                            th:each="actor : ${project.actors}">
+                            <div>
+                                <span class="fw-semibold" th:text="${actor.name}">Actor</span>
+                                <div class="text-muted small" th:text="${actor.description}"></div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <a th:href="@{/projects/{pid}/actors/{id}/edit(pid=${project.id},id=${actor.id})}"
+                                   class="btn btn-xs btn-outline-secondary btn-sm">Edit</a>
+                                <form th:action="@{/projects/{pid}/actors/{id}/delete(pid=${project.id},id=${actor.id})}"
+                                      method="post" onsubmit="return confirm('Delete actor?')">
+                                    <button type="submit" class="btn btn-xs btn-outline-danger btn-sm">Del</button>
+                                </form>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== USE CASES SECTION ===== -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Use Cases</strong>
+                    <a th:href="@{/projects/{id}/usecases/new(id=${project.id})}"
+                       class="btn btn-sm btn-primary">+ Add</a>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${project.useCases.empty}" class="p-3 text-muted small">No use cases yet.</div>
+                    <ul class="list-group list-group-flush" th:unless="${project.useCases.empty}">
+                        <li class="list-group-item" th:each="uc : ${project.useCases}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <a th:href="@{/projects/{pid}/usecases/{id}(pid=${project.id},id=${uc.id})}"
+                                   class="fw-semibold text-decoration-none"
+                                   th:text="${uc.title}">Use Case</a>
+                                <div class="d-flex gap-1 ms-2">
+                                    <a th:href="@{/projects/{pid}/usecases/{id}/edit(pid=${project.id},id=${uc.id})}"
+                                       class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <form th:action="@{/projects/{pid}/usecases/{id}/delete(pid=${project.id},id=${uc.id})}"
+                                          method="post" onsubmit="return confirm('Delete use case?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Del</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CRC CARDS SECTION ===== -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>CRC Cards</strong>
+                    <a th:href="@{/projects/{id}/crccards/new(id=${project.id})}"
+                       class="btn btn-sm btn-primary">+ Add</a>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${project.crcCards.empty}" class="p-3 text-muted small">No CRC cards yet.</div>
+                    <ul class="list-group list-group-flush" th:unless="${project.crcCards.empty}">
+                        <li class="list-group-item" th:each="card : ${project.crcCards}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <a th:href="@{/projects/{pid}/crccards/{id}(pid=${project.id},id=${card.id})}"
+                                   class="fw-semibold text-decoration-none"
+                                   th:text="${card.className}">Class</a>
+                                <div class="d-flex gap-1 ms-2">
+                                    <a th:href="@{/projects/{pid}/crccards/{id}/edit(pid=${project.id},id=${card.id})}"
+                                       class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <form th:action="@{/projects/{pid}/crccards/{id}/delete(pid=${project.id},id=${card.id})}"
+                                          method="post" onsubmit="return confirm('Delete CRC card?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Del</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

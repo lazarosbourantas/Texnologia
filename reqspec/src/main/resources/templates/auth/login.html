@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body class="d-flex align-items-center justify-content-center min-vh-100">
+<div class="card p-4" style="width:100%;max-width:420px;">
+    <h3 class="mb-4 text-center fw-bold text-primary">ReqSpec</h3>
+    <h5 class="mb-3 text-center text-muted">Sign In</h5>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <div th:if="${param.logout}" class="alert alert-info">You have been logged out.</div>
+    <div th:if="${param.error}" class="alert alert-danger">Invalid username or password.</div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" id="username" name="username"
+                   class="form-control" required autofocus/>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" name="password"
+                   class="form-control" required/>
+        </div>
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+    </form>
+
+    <p class="text-center mt-3 text-muted small">
+        No account?
+        <a th:href="@{/register}">Register here</a>
+    </p>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

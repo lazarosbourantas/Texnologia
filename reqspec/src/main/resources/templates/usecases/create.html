@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('New Use Case')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width:700px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+            <li class="breadcrumb-item">
+                <a th:href="@{/projects/{id}(id=${projectId})}">Project</a>
+            </li>
+            <li class="breadcrumb-item active">New Use Case</li>
+        </ol>
+    </nav>
+
+    <div class="card p-4">
+        <h5 class="mb-4">Define Use Case</h5>
+        <form th:action="@{/projects/{id}/usecases(id=${projectId})}" method="post">
+            <div class="mb-3">
+                <label for="title" class="form-label fw-semibold">Title *</label>
+                <input type="text" id="title" name="title"
+                       class="form-control" required autofocus/>
+            </div>
+
+            <div th:if="${!actors.empty}" class="mb-3">
+                <label class="form-label fw-semibold">Actors</label>
+                <div class="border rounded p-2">
+                    <div class="form-check" th:each="actor : ${actors}">
+                        <input class="form-check-input" type="checkbox" name="actorIds"
+                               th:value="${actor.id}" th:id="'actor_' + ${actor.id}"/>
+                        <label class="form-check-label" th:for="'actor_' + ${actor.id}"
+                               th:text="${actor.name}">Actor</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="preconditions" class="form-label fw-semibold">Preconditions</label>
+                <textarea id="preconditions" name="preconditions"
+                          class="form-control" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="mainFlow" class="form-label fw-semibold">Main Flow</label>
+                <textarea id="mainFlow" name="mainFlow"
+                          class="form-control" rows="4"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="alternativeFlow" class="form-label fw-semibold">Alternative Flow</label>
+                <textarea id="alternativeFlow" name="alternativeFlow"
+                          class="form-control" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="postconditions" class="form-label fw-semibold">Postconditions</label>
+                <textarea id="postconditions" name="postconditions"
+                          class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Create Use Case</button>
+                <a th:href="@{/projects/{id}(id=${projectId})}"
+                   class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

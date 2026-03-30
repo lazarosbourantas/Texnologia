@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('My Projects')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">My Projects</h4>
+        <a th:href="@{/projects/new}" class="btn btn-primary">+ New Project</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div th:if="${projects.empty}" class="text-center text-muted py-5">
+        <p class="fs-5">No projects yet.</p>
+        <a th:href="@{/projects/new}" class="btn btn-outline-primary">Create your first project</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" th:unless="${projects.empty}">
+        <div class="col" th:each="project : ${projects}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${project.name}">Project Name</h5>
+                    <p class="card-text text-muted small"
+                       th:text="${project.description ?: 'No description'}">Description</p>
+                    <div class="text-muted small mt-2">
+                        <span th:text="${project.useCases.size()} + ' use case(s)'"></span>
+                        &bull;
+                        <span th:text="${project.crcCards.size()} + ' CRC card(s)'"></span>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between bg-transparent">
+                    <a th:href="@{/projects/{id}(id=${project.id})}"
+                       class="btn btn-sm btn-outline-primary">Open</a>
+                    <form th:action="@{/projects/{id}/delete(id=${project.id})}" method="post"
+                          onsubmit="return confirm('Delete project?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Edit Use Case')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container" style="max-width:700px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/projects}">Projects</a></li>
+            <li class="breadcrumb-item">
+                <a th:href="@{/projects/{id}(id=${projectId})}">Project</a>
+            </li>
+            <li class="breadcrumb-item active">Edit Use Case</li>
+        </ol>
+    </nav>
+
+    <div class="card p-4">
+        <h5 class="mb-4">Edit Use Case</h5>
+        <form th:action="@{/projects/{pid}/usecases/{id}(pid=${projectId},id=${useCase.id})}" method="post">
+            <div class="mb-3">
+                <label for="title" class="form-label fw-semibold">Title *</label>
+                <input type="text" id="title" name="title"
+                       class="form-control" th:value="${useCase.title}" required/>
+            </div>
+
+            <div th:if="${!allActors.empty}" class="mb-3">
+                <label class="form-label fw-semibold">Actors</label>
+                <div class="border rounded p-2">
+                    <div class="form-check" th:each="actor : ${allActors}">
+                        <input class="form-check-input" type="checkbox" name="actorIds"
+                               th:value="${actor.id}" th:id="'actor_' + ${actor.id}"
+                               th:checked="${useCase.actors.contains(actor)}"/>
+                        <label class="form-check-label" th:for="'actor_' + ${actor.id}"
+                               th:text="${actor.name}">Actor</label>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${!allCRCCards.empty}" class="mb-3">
+                <label class="form-label fw-semibold">Linked CRC Cards</label>
+                <div class="border rounded p-2">
+                    <div class="form-check" th:each="card : ${allCRCCards}">
+                        <input class="form-check-input" type="checkbox" name="crcCardIds"
+                               th:value="${card.id}" th:id="'card_' + ${card.id}"
+                               th:checked="${useCase.crcCards.contains(card)}"/>
+                        <label class="form-check-label" th:for="'card_' + ${card.id}"
+                               th:text="${card.className}">Class</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="preconditions" class="form-label fw-semibold">Preconditions</label>
+                <textarea id="preconditions" name="preconditions"
+                          class="form-control" rows="2"
+                          th:text="${useCase.preconditions}"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="mainFlow" class="form-label fw-semibold">Main Flow</label>
+                <textarea id="mainFlow" name="mainFlow"
+                          class="form-control" rows="4"
+                          th:text="${useCase.mainFlow}"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="alternativeFlow" class="form-label fw-semibold">Alternative Flow</label>
+                <textarea id="alternativeFlow" name="alternativeFlow"
+                          class="form-control" rows="3"
+                          th:text="${useCase.alternativeFlow}"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="postconditions" class="form-label fw-semibold">Postconditions</label>
+                <textarea id="postconditions" name="postconditions"
+                          class="form-control" rows="2"
+                          th:text="${useCase.postconditions}"></textarea>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a th:href="@{/projects/{pid}/usecases/{id}(pid=${projectId},id=${useCase.id})}"
+                   class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
