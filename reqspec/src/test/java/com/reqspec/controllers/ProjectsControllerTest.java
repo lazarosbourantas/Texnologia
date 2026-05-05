@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * MockMvc tests for {@link ProjectsController}.
+ * Tests gia to ProjectsController me fake logged in xrhsth.
  */
 @WebMvcTest(value = ProjectsController.class,
         excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
@@ -54,6 +54,7 @@ class ProjectsControllerTest {
 
     @BeforeEach
     void setUp() {
+        // Koino test data gia na mhn to ftiaxnoume se kathe test.
         user = new User("alice", "$2a$pass", "alice@test.com", "Alice");
         project = new Project("Alpha", "First project");
         project.setOwner(user);
@@ -62,6 +63,7 @@ class ProjectsControllerTest {
     @Test
     @WithMockUser(username = "alice")
     void getProjects_returnsListView() throws Exception {
+        // Mockaroume ton logged in xrhsth kai ta projects pou anhkoun se auton.
         when(userService.findByUsername("alice")).thenReturn(user);
         when(projectsService.findProjectsByOwner(any())).thenReturn(List.of(project));
 
@@ -82,10 +84,12 @@ class ProjectsControllerTest {
     @Test
     @WithMockUser(username = "alice")
     void postCreateProject_redirectsToList() throws Exception {
+        // To service epistrefei to project opws tha gurnouse meta to save.
         when(userService.findByUsername("alice")).thenReturn(user);
         when(projectsService.createProject(anyString(), anyString(), any(User.class)))
                 .thenReturn(project);
 
+        // To post thelei csrf kai meta prepei na gyrisei sth lista.
         mockMvc.perform(post("/projects")
                         .with(csrf())
                         .param("name", "Alpha")
@@ -97,12 +101,14 @@ class ProjectsControllerTest {
     @Test
     @WithMockUser(username = "alice")
     void postDeleteProject_redirectsToListAfterDeletion() throws Exception {
+        // H diagrafh epitrepetai mono an o xrhsths einai owner.
         when(projectsService.isOwner(eq(1L), eq("alice"))).thenReturn(true);
 
         mockMvc.perform(post("/projects/1/delete").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/projects"));
 
+        // Telika prepei na klhthei h diagrafh sto service.
         verify(projectsService).deleteProject(1L);
     }
 }

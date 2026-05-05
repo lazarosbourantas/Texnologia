@@ -7,17 +7,18 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Data Mapper for the {@link Actor} entity.
- * Provides CRUD operations and project-based queries.
+ * Repository gia actors.
+ * To Spring Data ftiaxnei mono tou ta vasika CRUD.
  */
 @Repository
 public interface ActorRepository extends JpaRepository<Actor, Long> {
 
     /**
-     * Finds all actors belonging to a specific project.
+     * Fernei actors pou anhkoun se ena project.
      *
-     * @param projectId the ID of the project
-     * @return list of actors in the project
+     * @param projectId id tou project
+     * @return lista me actors tou project
      */
+    // To onoma findByProjectId ginetai query apo to Spring Data.
     List<Actor> findByProjectId(Long projectId);
 }

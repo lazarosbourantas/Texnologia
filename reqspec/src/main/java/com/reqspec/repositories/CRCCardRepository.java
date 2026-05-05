@@ -7,17 +7,18 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Data Mapper for the {@link CRCCard} entity.
- * Provides CRUD operations and project-based queries.
+ * Repository gia CRC cards.
+ * Krataei queries pou xreiazontai ana project.
  */
 @Repository
 public interface CRCCardRepository extends JpaRepository<CRCCard, Long> {
 
     /**
-     * Finds all CRC cards belonging to a specific project.
+     * Fernei CRC cards gia ena project.
      *
-     * @param projectId the ID of the project
-     * @return list of CRC cards in the project
+     * @param projectId id tou project
+     * @return lista me CRC cards tou project
      */
+    // To Spring Data katalavainei to projectId apo to onoma ths methodou.
     List<CRCCard> findByProjectId(Long projectId);
 }

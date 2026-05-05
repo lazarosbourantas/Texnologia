@@ -7,17 +7,18 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Data Mapper for the {@link UseCase} entity.
- * Provides CRUD operations and project-based queries.
+ * Repository gia use cases.
+ * To xrhsimopoioume gia project-based anazhthseis.
  */
 @Repository
 public interface UseCaseRepository extends JpaRepository<UseCase, Long> {
 
     /**
-     * Finds all use cases belonging to a specific project.
+     * Fernei use cases pou anhkoun se ena project.
      *
-     * @param projectId the ID of the project
-     * @return list of use cases in the project
+     * @param projectId id tou project
+     * @return lista me use cases tou project
      */
+    // Derived query: to Spring Data ftiaxnei SQL apo to method name.
     List<UseCase> findByProjectId(Long projectId);
 }

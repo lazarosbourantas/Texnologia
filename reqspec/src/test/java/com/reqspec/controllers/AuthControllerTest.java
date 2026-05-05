@@ -22,7 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * MockMvc tests for {@link AuthController}.
+ * Tests gia to AuthController me MockMvc.
+ * Edw koitame login/register xwris na trexei olo to app.
  */
 @WebMvcTest(value = AuthController.class,
         excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
@@ -38,6 +39,7 @@ class AuthControllerTest {
 
     @Test
     void getLogin_returnsLoginView() throws Exception {
+        // Aplo get sto login prepei na deixnei th swsth selida.
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("auth/login"));
@@ -52,6 +54,7 @@ class AuthControllerTest {
 
     @Test
     void postRegister_redirectsToLoginOnSuccess() throws Exception {
+        // Vazoume csrf giati to Spring Security to zhtaei sta post.
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("username", "newuser")
@@ -61,14 +64,17 @@ class AuthControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
 
+        // Elegxoume oti o controller perase swsta ta form values sto service.
         verify(userService).registerUser("newuser", "password123", "newuser@test.com", "New User");
     }
 
     @Test
     void postRegister_redirectsBackToRegisterOnError() throws Exception {
+        // Kanoume mock to service na apotuxei san na uparxei hdh username.
         doThrow(new IllegalArgumentException("Username already taken"))
                 .when(userService).registerUser(anyString(), anyString(), anyString(), anyString());
 
+        // Se error den menei sthn idia request, kanei redirect pisw sto register.
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("username", "taken")

@@ -15,10 +15,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Represents a software engineering project that organizes
- * use cases, actors, and CRC cards for requirements specification.
- */
 @Entity
 @Table(name = "projects")
 public class Project {
@@ -46,24 +42,13 @@ public class Project {
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CRCCard> crcCards = new ArrayList<>();
 
-    /**
-     * Default constructor required by JPA.
-     */
     public Project() {
     }
 
-    /**
-     * Constructs a new Project with the specified name and description.
-     *
-     * @param name        the project name
-     * @param description a brief description of the project
-     */
     public Project(String name, String description) {
         this.name = name;
         this.description = description;
     }
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

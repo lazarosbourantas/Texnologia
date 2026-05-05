@@ -13,7 +13,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Integration tests for {@link ProjectRepository} using an in-memory H2 database.
+ * Repository tests me H2 vash sth mnhmh.
+ * Edw elegxoume oti ta queries gia projects douleuoun.
  */
 @DataJpaTest
 @ActiveProfiles("test")
@@ -29,9 +30,11 @@ class ProjectRepositoryTest {
 
     @BeforeEach
     void setUp() {
+        // Prwta swzoume owner giati ta projects ton xreiazontai.
         owner = new User("alice", "pass", "alice@example.com", "Alice");
         userRepository.save(owner);
 
+        // Ftiaxnoume duo projects gia ton idio owner gia na testarei to filter.
         Project p1 = new Project("Project Alpha", "First project");
         p1.setOwner(owner);
         Project p2 = new Project("Project Beta", "Second project");
@@ -41,6 +44,7 @@ class ProjectRepositoryTest {
 
     @Test
     void findByOwnerId_returnsAllProjectsForOwner() {
+        // To query prepei na gurisei mono ta projects tou owner.
         List<Project> projects = projectRepository.findByOwnerId(owner.getId());
         assertThat(projects).hasSize(2);
         assertThat(projects).extracting(Project::getName)
@@ -49,6 +53,7 @@ class ProjectRepositoryTest {
 
     @Test
     void findByOwnerId_returnsEmptyListForUnknownOwner() {
+        // Gia owner pou den uparxei, perimenoume adeia lista kai oxi error.
         List<Project> projects = projectRepository.findByOwnerId(9999L);
         assertThat(projects).isEmpty();
     }

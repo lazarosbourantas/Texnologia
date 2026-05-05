@@ -5,16 +5,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * Verifies that the Spring application context loads successfully,
- * including all JPA entity mappings and auto-configuration.
+ * Aplo smoke test gia to Spring context.
+ * An kati sto setup einai lathos, tha pesei edw.
  */
+// Fortwnei olo to Spring context, oxi mono ena mikro slice.
 @SpringBootTest
 @ActiveProfiles("test")
 class ReqSpecApplicationTests {
 
     @Test
     void contextLoads() {
-        // If the context fails to load (e.g., bad JPA mappings),
-        // this test will fail automatically.
+        // Den xreiazetai assert, to load tou context einai to test.
     }
 }

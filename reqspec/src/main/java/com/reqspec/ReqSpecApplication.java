@@ -4,13 +4,14 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Main entry point for the ReqSpec application.
- * Bootstraps the Spring Boot context with auto-configuration.
+ * To main entry point tou ReqSpec.
+ * Apo edw ksekinaei olo to Spring Boot app.
  */
 @SpringBootApplication
 public class ReqSpecApplication {
 
     public static void main(String[] args) {
+        // Ftiaxnei to Spring context kai shkwnei ton embedded server.
         SpringApplication.run(ReqSpecApplication.class, args);
     }
 }

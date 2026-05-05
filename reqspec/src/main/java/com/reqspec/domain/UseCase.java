@@ -15,11 +15,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Represents a use case in the requirements specification.
- * A use case defines system behavior through actors, preconditions,
- * a main flow of events, alternative flows, and postconditions.
- */
 @Entity
 @Table(name = "use_cases")
 public class UseCase {
@@ -63,22 +58,12 @@ public class UseCase {
     )
     private List<CRCCard> crcCards = new ArrayList<>();
 
-    /**
-     * Default constructor required by JPA.
-     */
     public UseCase() {
     }
 
-    /**
-     * Constructs a new UseCase with the specified title.
-     *
-     * @param title the use case title
-     */
     public UseCase(String title) {
         this.title = title;
     }
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

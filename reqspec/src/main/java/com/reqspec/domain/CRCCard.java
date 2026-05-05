@@ -14,11 +14,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Represents a CRC (Class-Responsibility-Collaboration) card
- * used for domain model analysis. Each card specifies a class name,
- * its responsibilities, and the classes with which it collaborates.
- */
 @Entity
 @Table(name = "crc_cards")
 public class CRCCard {
@@ -43,27 +38,14 @@ public class CRCCard {
     @ManyToMany(mappedBy = "crcCards", fetch = FetchType.LAZY)
     private List<UseCase> useCases = new ArrayList<>();
 
-    /**
-     * Default constructor required by JPA.
-     */
     public CRCCard() {
     }
 
-    /**
-     * Constructs a new CRCCard with the specified class name,
-     * responsibilities, and collaborations.
-     *
-     * @param className       the name of the class this card represents
-     * @param responsibilities the responsibilities of the class
-     * @param collaborations   the classes this class collaborates with
-     */
     public CRCCard(String className, String responsibilities, String collaborations) {
         this.className = className;
         this.responsibilities = responsibilities;
         this.collaborations = collaborations;
     }
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

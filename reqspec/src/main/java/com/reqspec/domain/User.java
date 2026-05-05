@@ -16,11 +16,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Represents an application user.
- * Implements Spring Security's {@link UserDetails} to integrate
- * with the authentication and authorization framework.
- */
 @Entity
 @Table(name = "users")
 public class User implements UserDetails {
@@ -44,28 +39,15 @@ public class User implements UserDetails {
     @OneToMany(mappedBy = "owner", fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Project> projects = new ArrayList<>();
 
-    /**
-     * Default constructor required by JPA.
-     */
     public User() {
     }
 
-    /**
-     * Constructs a new User with the specified credentials and profile.
-     *
-     * @param username the unique username
-     * @param password the encoded password
-     * @param email    the user's email address
-     * @param fullName the user's full name
-     */
     public User(String username, String password, String email, String fullName) {
         this.username = username;
         this.password = password;
         this.email = email;
         this.fullName = fullName;
     }
-
-    // --- UserDetails Implementation ---
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -101,8 +83,6 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

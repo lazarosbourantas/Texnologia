@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Service Layer for CRC Card management within a project.
+ * Edw einai h logikh gia ta CRC cards tou project.
  */
 @Service
 public class CRCCardService {
@@ -25,41 +25,46 @@ public class CRCCardService {
     }
 
     /**
-     * Returns all CRC cards belonging to the specified project.
+     * Fernoume ta CRC cards gia ena project.
      */
     public List<CRCCard> findCRCCardsByProject(Long projectId) {
+        // Den fernoume ola ta cards, mono auta tou sugkekrimenou project.
         return crcCardRepository.findByProjectId(projectId);
     }
 
     /**
-     * Finds a CRC card by its ID.
+     * Psaxnei CRC card me id.
      *
-     * @throws IllegalArgumentException if card does not exist
+     * @throws IllegalArgumentException an den vrethei card
      */
     public CRCCard findCRCCardById(Long id) {
+        // An den vrethei card, stamataei edw me error.
         return crcCardRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("CRC Card not found: " + id));
     }
 
     /**
-     * Creates and persists a new CRC card within the given project.
+     * Ftiaxnei neo CRC card sto project.
      */
     @Transactional
     public CRCCard createCRCCard(String className, String responsibilities,
                                   String collaborations, Long projectId) {
+        // Prwta vriskoume to project gia na mhn meinei card xwris owner project.
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found: " + projectId));
         CRCCard card = new CRCCard(className, responsibilities, collaborations);
+        // Edw denei to card me to project pou anoikse o xrhsths.
         card.setProject(project);
         return crcCardRepository.save(card);
     }
 
     /**
-     * Updates the fields of an existing CRC card.
+     * Allazei ta stoixeia tou CRC card.
      */
     @Transactional
     public CRCCard updateCRCCard(Long id, String className, String responsibilities,
                                   String collaborations) {
+        // Pairnoume to uparxon card kai meta allazoume mono ta pedia ths formas.
         CRCCard card = findCRCCardById(id);
         card.setClassName(className);
         card.setResponsibilities(responsibilities);
@@ -68,17 +73,21 @@ public class CRCCardService {
     }
 
     /**
-     * Deletes a CRC card, removing it from all associated use cases first
-     * to avoid foreign key constraint violations.
+     * Prin diagrafei to card, to vgazei apo ta use cases.
+     * Etsi den kollaei h vash me ta foreign keys.
      */
     @Transactional
     public void deleteCRCCard(Long id) {
+        // Den xrhsimopoioume deleteById giati prepei prwta na kopoun oi sxeseis.
         CRCCard card = crcCardRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("CRC Card not found: " + id));
+        // To card mporei na einai se polla use cases, opote to bgazoume apo ola.
         for (UseCase useCase : card.getUseCases()) {
             useCase.getCrcCards().remove(card);
         }
+        // Katharizoume kai thn alli meria ths sxeshs prin th diagrafh.
         card.getUseCases().clear();
+        // Twra pou den exei sxeseis, mporei na diagraftei kathara.
         crcCardRepository.delete(card);
     }
 }

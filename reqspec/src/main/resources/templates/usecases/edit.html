@@ -16,7 +16,7 @@
 
     <div class="card p-4">
         <h5 class="mb-4">Edit Use Case</h5>
-        <form th:action="@{/projects/{pid}/usecases/{id}(pid=${projectId},id=${useCase.id})}" method="post">
+        <form th:action="@{/projects/{pid}/usecases/{id}/save(pid=${projectId},id=${useCase.id})}" method="post">
             <div class="mb-3">
                 <label for="title" class="form-label fw-semibold">Title *</label>
                 <input type="text" id="title" name="title"

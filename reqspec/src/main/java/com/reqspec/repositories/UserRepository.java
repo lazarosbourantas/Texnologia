@@ -7,33 +7,36 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * Data Mapper for the {@link User} entity.
- * Provides CRUD operations and custom queries for user management.
+ * Repository gia users.
+ * Edw einai ta queries pou xreiazontai sto login/register.
  */
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
     /**
-     * Finds a user by their unique username.
+     * Psaxnei xrhsth me username.
      *
-     * @param username the username to search for
-     * @return an Optional containing the user if found
+     * @param username to username pou psaxnoume
+     * @return Optional me user an vrethei
      */
+    // Optional giati sto login mporei na mhn uparxei o xrhsths.
     Optional<User> findByUsername(String username);
 
     /**
-     * Checks whether a user with the given username already exists.
+     * Elegxei an to username einai hdh piasmeno.
      *
-     * @param username the username to check
-     * @return true if the username is already taken
+     * @param username username gia elegxo
+     * @return true an uparxei hdh
      */
+    // Xrhsimo sto register prin ginei save.
     boolean existsByUsername(String username);
 
     /**
-     * Checks whether a user with the given email already exists.
+     * Elegxei an to email einai hdh sth vash.
      *
-     * @param email the email to check
-     * @return true if the email is already registered
+     * @param email email gia elegxo
+     * @return true an uparxei hdh
      */
+    // Kai to email prepei na meinei monadiko.
     boolean existsByEmail(String email);
 }

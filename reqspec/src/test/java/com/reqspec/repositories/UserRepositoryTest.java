@@ -12,7 +12,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Integration tests for {@link UserRepository} using an in-memory H2 database.
+ * Repository tests gia users me H2 vash.
+ * Koitame ta custom find/exists queries.
  */
 @DataJpaTest
 @ActiveProfiles("test")
@@ -25,12 +26,14 @@ class UserRepositoryTest {
 
     @BeforeEach
     void setUp() {
+        // Enas xrhsths sth vash gia ola ta query tests.
         testUser = new User("jdoe", "encoded_pass", "jdoe@example.com", "John Doe");
         userRepository.save(testUser);
     }
 
     @Test
     void findByUsername_returnsUserWhenExists() {
+        // Uparxon username prepei na gurnaei Optional me user.
         Optional<User> found = userRepository.findByUsername("jdoe");
         assertThat(found).isPresent();
         assertThat(found.get().getEmail()).isEqualTo("jdoe@example.com");
@@ -38,6 +41,7 @@ class UserRepositoryTest {
 
     @Test
     void findByUsername_returnsEmptyWhenNotExists() {
+        // Agnwsto username prepei na meinei empty Optional.
         Optional<User> found = userRepository.findByUsername("unknown");
         assertThat(found).isEmpty();
     }
@@ -59,6 +63,7 @@ class UserRepositoryTest {
 
     @Test
     void existsByEmail_returnsFalseWhenNotExists() {
+        // Elegxoume kai arnhtiko case gia email pou den swthike.
         assertThat(userRepository.existsByEmail("other@example.com")).isFalse();
     }
 }

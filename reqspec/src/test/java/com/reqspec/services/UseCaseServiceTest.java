@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link UseCaseService} with mocked dependencies.
+ * Unit tests gia UseCaseService me mocked repositories.
  */
 @ExtendWith(MockitoExtension.class)
 class UseCaseServiceTest {
@@ -49,6 +49,7 @@ class UseCaseServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Koino project/use case gia na mhn epanalamvanetai setup.
         User owner = new User("alice", "pass", "alice@test.com", "Alice");
         project = new Project("Alpha", "desc");
         project.setOwner(owner);
@@ -62,6 +63,7 @@ class UseCaseServiceTest {
 
     @Test
     void createUseCase_persistsWithProject() {
+        // To project vrethike kai to save gurnaei to object pou tou dwsame.
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
         when(useCaseRepository.save(any(UseCase.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -69,12 +71,14 @@ class UseCaseServiceTest {
                 1L, List.of());
 
         assertThat(created.getTitle()).isEqualTo("Login");
+        // Shmantiko na sundethei me to project pou zhththike.
         assertThat(created.getProject()).isEqualTo(project);
         verify(useCaseRepository).save(any(UseCase.class));
     }
 
     @Test
     void createUseCase_throwsWhenProjectNotFound() {
+        // Xwris project den prepei na swthei kainourio use case.
         when(projectRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCaseService.createUseCase("UC", null, null, null, null,
@@ -101,6 +105,7 @@ class UseCaseServiceTest {
 
     @Test
     void findUseCaseById_throwsWhenNotFound() {
+        // Empty Optional apo repository ginetai IllegalArgumentException sto service.
         when(useCaseRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCaseService.findUseCaseById(99L))

@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Service Layer for use case management within a project.
- * Handles creation, update, deletion, and actor/CRC-card linking.
+ * Edw einai h logikh gia ta use cases tou project.
+ * Krataei kai tis sxeseis me actors kai CRC cards.
  */
 @Service
 public class UseCaseService {
@@ -37,29 +37,31 @@ public class UseCaseService {
     }
 
     /**
-     * Returns all use cases belonging to the specified project.
+     * Fernoume ta use cases gia ena project.
      */
     public List<UseCase> findUseCasesByProject(Long projectId) {
         return useCaseRepository.findByProjectId(projectId);
     }
 
     /**
-     * Finds a use case by its ID.
+     * Psaxnei use case me id.
      *
-     * @throws IllegalArgumentException if use case does not exist
+     * @throws IllegalArgumentException an den vrethei use case
      */
     public UseCase findUseCaseById(Long id) {
+        // An den uparxei, to stamataei edw me error.
         return useCaseRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Use case not found: " + id));
     }
 
     /**
-     * Creates and persists a new use case, optionally assigning actors.
+     * Ftiaxnei neo use case kai an exei actors tous vazei.
      */
     @Transactional
     public UseCase createUseCase(String title, String preconditions, String mainFlow,
                                   String alternativeFlow, String postconditions,
                                   Long projectId, List<Long> actorIds) {
+        // Prwta vriskoume to project gia na mpei swsta to use case.
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found: " + projectId));
         UseCase useCase = new UseCase(title);
@@ -68,6 +70,7 @@ public class UseCaseService {
         useCase.setAlternativeFlow(alternativeFlow);
         useCase.setPostconditions(postconditions);
         useCase.setProject(project);
+        // Oi actors einai proairetikoi, opote tous vazoume mono an h list exei kati.
         if (actorIds != null && !actorIds.isEmpty()) {
             List<Actor> actors = actorRepository.findAllById(actorIds);
             useCase.setActors(new ArrayList<>(actors));
@@ -76,7 +79,7 @@ public class UseCaseService {
     }
 
     /**
-     * Updates all fields of an existing use case and replaces its actor and CRC card assignments.
+     * Allazei ta stoixeia kai ksana-vazei actors kai CRC cards.
      */
     @Transactional
     public UseCase updateUseCase(Long id, String title, String preconditions, String mainFlow,
@@ -89,11 +92,13 @@ public class UseCaseService {
         useCase.setAlternativeFlow(alternativeFlow);
         useCase.setPostconditions(postconditions);
 
+        // Edw kanoume replace tous actors, oxi prosthikh panw stous palious.
         List<Actor> actors = (actorIds != null && !actorIds.isEmpty())
                 ? actorRepository.findAllById(actorIds)
                 : new ArrayList<>();
         useCase.setActors(new ArrayList<>(actors));
 
+        // To idio kai gia ta CRC cards, adeia list an den dialeksei kati o xrhsths.
         List<CRCCard> crcCards = (crcCardIds != null && !crcCardIds.isEmpty())
                 ? crcCardRepository.findAllById(crcCardIds)
                 : new ArrayList<>();
@@ -103,7 +108,7 @@ public class UseCaseService {
     }
 
     /**
-     * Deletes a use case by its ID.
+     * Diagrafh use case me vash to id.
      */
     @Transactional
     public void deleteUseCase(Long id) {

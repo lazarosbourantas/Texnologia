@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Service Layer for project management.
- * Handles creation, retrieval, and deletion of projects.
+ * Edw einai h logikh gia ta projects.
+ * Krataei ta vasika gia dhmiourgia kai diagrafh.
  */
 @Service
 public class ProjectsService {
@@ -22,44 +22,48 @@ public class ProjectsService {
     }
 
     /**
-     * Returns all projects owned by the specified user.
+     * Fernoume ta projects pou anhkoun ston xrhsth.
      */
     public List<Project> findProjectsByOwner(Long ownerId) {
         return projectRepository.findByOwnerId(ownerId);
     }
 
     /**
-     * Creates and persists a new project for the given owner.
+     * Ftiaxnei neo project gia ton owner.
      */
     @Transactional
     public Project createProject(String name, String description, User owner) {
+        // To owner mpainei xwrista giati erxetai apo to login.
         Project project = new Project(name, description);
         project.setOwner(owner);
         return projectRepository.save(project);
     }
 
     /**
-     * Finds a project by its ID.
+     * Psaxnei project me id.
      *
-     * @throws IllegalArgumentException if project does not exist
+     * @throws IllegalArgumentException an den vrethei project
      */
     public Project findProjectById(Long id) {
+        // An den vrethei project, den afhnei na sunexisei h roh.
         return projectRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found: " + id));
     }
 
     /**
-     * Deletes a project and all its associated entities (via cascade).
+     * Diagrafh project, ta sxetika feugoun me cascade.
      */
     @Transactional
     public void deleteProject(Long id) {
+        // Ta paidia tou project diagrafontai apo ta cascade mappings.
         projectRepository.deleteById(id);
     }
 
     /**
-     * Returns true if the given username is the owner of the project.
+     * Elegxei an o xrhsths einai ontws owner.
      */
     public boolean isOwner(Long projectId, String username) {
+        // Xrhsimo gia na mhn anoigei kapoios allo project me allo id.
         Project project = findProjectById(projectId);
         return project.getOwner().getUsername().equals(username);
     }

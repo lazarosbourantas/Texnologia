@@ -11,9 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -21,7 +19,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 /**
- * Handles use case creation, viewing, editing, and deletion within a project.
+ * Controller gia use cases mesa se project.
  */
 @Controller
 @RequestMapping("/projects/{projectId}/usecases")
@@ -42,20 +40,22 @@ public class UseCaseController {
         this.projectsService = projectsService;
     }
 
-    @GetMapping("/new")
+    @RequestMapping("/new")
     public String showCreateForm(@PathVariable Long projectId,
                                   @AuthenticationPrincipal UserDetails principal,
                                   Model model) {
+        // Den deixnoume forma an to project den anhkei ston xrhsth.
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
+        // Ta actors xreiazontai gia sxeseis sth forma.
         List<Actor> actors = actorService.findActorsByProject(projectId);
         model.addAttribute("projectId", projectId);
         model.addAttribute("actors", actors);
         return "usecases/create";
     }
 
-    @PostMapping
+    @RequestMapping("/save")
     public String createUseCase(@PathVariable Long projectId,
                                  @AuthenticationPrincipal UserDetails principal,
                                  @RequestParam String title,
@@ -65,6 +65,7 @@ public class UseCaseController {
                                  @RequestParam(required = false) String postconditions,
                                  @RequestParam(required = false) List<Long> actorIds,
                                  RedirectAttributes redirectAttributes) {
+        // To idio check ginetai kai sto submit ths formas.
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
@@ -74,11 +75,12 @@ public class UseCaseController {
         return "redirect:/projects/" + projectId;
     }
 
-    @GetMapping("/{id}")
+    @RequestMapping("/{id}")
     public String viewUseCase(@PathVariable Long projectId,
                                @PathVariable Long id,
                                @AuthenticationPrincipal UserDetails principal,
                                Model model) {
+        // To view anoigei mono mesa se diko tou project.
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
@@ -88,7 +90,7 @@ public class UseCaseController {
         return "usecases/view";
     }
 
-    @GetMapping("/{id}/edit")
+    @RequestMapping("/{id}/edit")
     public String showEditForm(@PathVariable Long projectId,
                                 @PathVariable Long id,
                                 @AuthenticationPrincipal UserDetails principal,
@@ -96,6 +98,7 @@ public class UseCaseController {
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
+        // Gia edit fortwnoume kai ta diathesima actors kai CRC cards.
         UseCase useCase = useCaseService.findUseCaseById(id);
         List<Actor> allActors = actorService.findActorsByProject(projectId);
         List<CRCCard> allCRCCards = crcCardService.findCRCCardsByProject(projectId);
@@ -106,7 +109,7 @@ public class UseCaseController {
         return "usecases/edit";
     }
 
-    @PostMapping("/{id}")
+    @RequestMapping("/{id}/save")
     public String updateUseCase(@PathVariable Long projectId,
                                  @PathVariable Long id,
                                  @AuthenticationPrincipal UserDetails principal,
@@ -121,17 +124,19 @@ public class UseCaseController {
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
+        // Pernane kai oi listes pou mporei na einai null an den epilexthike kati.
         useCaseService.updateUseCase(id, title, preconditions, mainFlow,
                 alternativeFlow, postconditions, actorIds, crcCardIds);
         redirectAttributes.addFlashAttribute("successMessage", "Use case updated.");
         return "redirect:/projects/" + projectId + "/usecases/" + id;
     }
 
-    @PostMapping("/{id}/delete")
+    @RequestMapping("/{id}/delete")
     public String deleteUseCase(@PathVariable Long projectId,
                                  @PathVariable Long id,
                                  @AuthenticationPrincipal UserDetails principal,
                                  RedirectAttributes redirectAttributes) {
+        // Prin th diagrafh elegxoume pali ton owner.
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }

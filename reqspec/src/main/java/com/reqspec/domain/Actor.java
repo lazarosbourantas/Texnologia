@@ -14,10 +14,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Represents an actor in the requirements specification.
- * An actor interacts with the system through one or more use cases.
- */
 @Entity
 @Table(name = "actors")
 public class Actor {
@@ -39,24 +35,13 @@ public class Actor {
     @ManyToMany(mappedBy = "actors", fetch = FetchType.LAZY)
     private List<UseCase> useCases = new ArrayList<>();
 
-    /**
-     * Default constructor required by JPA.
-     */
     public Actor() {
     }
 
-    /**
-     * Constructs a new Actor with the specified name and description.
-     *
-     * @param name        the actor's name
-     * @param description a brief description of the actor's role
-     */
     public Actor(String name, String description) {
         this.name = name;
         this.description = description;
     }
-
-    // --- Getters and Setters ---
 
     public Long getId() {
         return id;

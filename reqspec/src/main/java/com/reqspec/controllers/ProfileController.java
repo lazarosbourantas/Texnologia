@@ -6,14 +6,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Handles user profile viewing and editing.
+ * Controller gia profile tou xrhsth.
  */
 @Controller
 @RequestMapping("/profile")
@@ -25,23 +23,28 @@ public class ProfileController {
         this.userService = userService;
     }
 
-    @GetMapping
+    @RequestMapping("")
     public String showProfile(@AuthenticationPrincipal UserDetails principal, Model model) {
+        // Pairnoume ton logged in xrhsth apo to principal.
         User user = userService.findByUsername(principal.getUsername());
+        // To view xreiazetai olo to User kai oxi mono username.
         model.addAttribute("user", user);
         return "users/profile";
     }
 
-    @PostMapping
+    @RequestMapping("/save")
     public String updateProfile(@AuthenticationPrincipal UserDetails principal,
                                  @RequestParam String email,
                                  @RequestParam String fullName,
                                  @RequestParam(required = false) String password,
                                  RedirectAttributes redirectAttributes) {
         try {
+            // To password mporei na einai keno.
+            // To service apofasizei an tha allaksei.
             userService.updateProfile(principal.getUsername(), email, fullName, password);
             redirectAttributes.addFlashAttribute("successMessage", "Profile updated successfully.");
         } catch (Exception e) {
+            // Kratame to error gia na fanei meta to redirect.
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/profile";

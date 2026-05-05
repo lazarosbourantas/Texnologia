@@ -16,7 +16,7 @@
 
     <div class="card p-4">
         <h5 class="mb-4">Edit CRC Card</h5>
-        <form th:action="@{/projects/{pid}/crccards/{id}(pid=${projectId},id=${card.id})}" method="post">
+        <form th:action="@{/projects/{pid}/crccards/{id}/save(pid=${projectId},id=${card.id})}" method="post">
             <div class="mb-3">
                 <label for="className" class="form-label fw-semibold">Class Name *</label>
                 <input type="text" id="className" name="className"

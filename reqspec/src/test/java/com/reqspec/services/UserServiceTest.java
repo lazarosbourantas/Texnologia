@@ -21,7 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link UserService} with mocked dependencies.
+ * Unit tests gia UserService me mocked repository kai encoder.
  */
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -39,13 +39,16 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Uparxon user gia login/profile tests.
         existingUser = new User("jdoe", "$2a$encoded", "jdoe@test.com", "John Doe");
     }
 
     @Test
     void registerUser_savesNewUserWithEncodedPassword() {
+        // Kanena duplicate, ara to register prepei na proxwrhsei.
         when(userRepository.existsByUsername("newuser")).thenReturn(false);
         when(userRepository.existsByEmail("new@test.com")).thenReturn(false);
+        // O encoder einai mock gia na elegxoume oti swzetai encoded timh.
         when(passwordEncoder.encode("rawpass")).thenReturn("$2a$encoded");
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -58,6 +61,7 @@ class UserServiceTest {
 
     @Test
     void registerUser_throwsWhenUsernameAlreadyTaken() {
+        // An to username uparxei, den prepei na koitaksei kan save.
         when(userRepository.existsByUsername("jdoe")).thenReturn(true);
 
         assertThatThrownBy(() -> userService.registerUser("jdoe", "pass", "x@test.com", "Name"))
@@ -105,6 +109,7 @@ class UserServiceTest {
 
     @Test
     void updateProfile_updatesPasswordWhenProvided() {
+        // Me neo password perimenoume na mpei encoded timh.
         when(userRepository.findByUsername("jdoe")).thenReturn(Optional.of(existingUser));
         when(passwordEncoder.encode("newpass")).thenReturn("$2a$newencoded");
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));

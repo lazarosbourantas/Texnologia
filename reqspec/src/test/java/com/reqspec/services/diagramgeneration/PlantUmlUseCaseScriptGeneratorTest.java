@@ -13,8 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Unit tests for the PlantUML and Nomnoml diagram generators
- * as well as the Factory classes.
+ * Tests gia tous diagram generators kai ta factories.
+ * Xrhsimopoioume mikro project gia na elegxoume to script.
  */
 class PlantUmlUseCaseScriptGeneratorTest {
 
@@ -24,6 +24,7 @@ class PlantUmlUseCaseScriptGeneratorTest {
 
     @BeforeEach
     void setUp() {
+        // Ftiaxnoume ena mikro project me owner, actor kai use case.
         User owner = new User("alice", "pass", "alice@test.com", "Alice");
         project = new Project("MyProject", "A test project");
         project.setOwner(owner);
@@ -33,18 +34,22 @@ class PlantUmlUseCaseScriptGeneratorTest {
 
         useCase = new UseCase("Place Order");
         useCase.setProject(project);
+        // O actor sundeetai me to use case gia na bgei relationship sto script.
         useCase.setActors(List.of(actor));
 
+        // Vazoume ta objects kai mesa sto project giati apo ekei ta diavazei o generator.
         project.getActors().add(actor);
         project.getUseCases().add(useCase);
     }
 
     @Test
     void plantUmlUseCaseGenerator_producesValidScript() {
+        // To factory prepei na dialeksei PlantUML generator apo to string.
         UseCaseScriptGenerationStrategy generator =
                 UseCaseScriptGeneratorFactory.createGenerator("plantuml");
         String script = generator.generateScript(project);
 
+        // Elegxoume ta vasika kommatia pou prepei na uparxoun sto PlantUML.
         assertThat(script).contains("@startuml");
         assertThat(script).contains("@enduml");
         assertThat(script).contains("actor \"Customer\"");
@@ -54,6 +59,7 @@ class PlantUmlUseCaseScriptGeneratorTest {
 
     @Test
     void nomnomlUseCaseGenerator_producesValidScript() {
+        // Edw to idio project prepei na vgalei Nomnoml syntax.
         UseCaseScriptGenerationStrategy generator =
                 UseCaseScriptGeneratorFactory.createGenerator("nomnoml");
         String script = generator.generateScript(project);
@@ -62,6 +68,7 @@ class PlantUmlUseCaseScriptGeneratorTest {
         assertThat(script).contains("[<actor> Customer]");
         assertThat(script).contains("[Place Order]");
         assertThat(script).contains("[Customer] -> [Place Order]");
+        // To Nomnoml den exei @enduml footer.
         assertThat(script).doesNotContain("@enduml");
     }
 
@@ -100,6 +107,7 @@ class PlantUmlUseCaseScriptGeneratorTest {
 
     @Test
     void factory_throwsForUnknownTool() {
+        // Agnwsto tool prepei na petaksei error kai gia ta duo factories.
         assertThatThrownBy(() -> UseCaseScriptGeneratorFactory.createGenerator("visio"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Unknown diagram tool");

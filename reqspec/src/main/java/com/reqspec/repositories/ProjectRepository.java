@@ -7,17 +7,18 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * Data Mapper for the {@link Project} entity.
- * Provides CRUD operations and owner-based queries.
+ * Repository gia projects.
+ * Xrhsimopoieitai gia queries me vash ton owner.
  */
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Long> {
 
     /**
-     * Finds all projects owned by a specific user.
+     * Fernei ola ta projects enos xrhsth.
      *
-     * @param ownerId the ID of the project owner
-     * @return list of projects belonging to the user
+     * @param ownerId id tou owner
+     * @return lista me projects tou xrhsth
      */
+    // To ownerId einai field mesa sto Project owner relation.
     List<Project> findByOwnerId(Long ownerId);
 }
