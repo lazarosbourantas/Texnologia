@@ -6,7 +6,6 @@ import com.reqspec.domain.UseCase;
 
 /**
  * Ftiaxnei PlantUML use case diagram.
- * Edw xreiazontai aliases gia na doulepsei swsta to syntax.
  */
 public class PlantUmlUseCaseScriptGenerator extends AbstractUseCaseScriptGenerator {
 

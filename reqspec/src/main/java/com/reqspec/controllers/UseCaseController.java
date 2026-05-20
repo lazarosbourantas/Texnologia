@@ -18,9 +18,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-/**
- * Controller gia use cases mesa se project.
- */
 @Controller
 @RequestMapping("/projects/{projectId}/usecases")
 public class UseCaseController {
@@ -84,7 +81,7 @@ public class UseCaseController {
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
-        UseCase useCase = useCaseService.findUseCaseById(id);
+        UseCase useCase = useCaseService.findUseCaseByIdAndProject(id, projectId);
         model.addAttribute("useCase", useCase);
         model.addAttribute("projectId", projectId);
         return "usecases/view";
@@ -99,7 +96,7 @@ public class UseCaseController {
             return "redirect:/projects";
         }
         // Gia edit fortwnoume kai ta diathesima actors kai CRC cards.
-        UseCase useCase = useCaseService.findUseCaseById(id);
+        UseCase useCase = useCaseService.findUseCaseByIdAndProject(id, projectId);
         List<Actor> allActors = actorService.findActorsByProject(projectId);
         List<CRCCard> allCRCCards = crcCardService.findCRCCardsByProject(projectId);
         model.addAttribute("useCase", useCase);
@@ -125,7 +122,7 @@ public class UseCaseController {
             return "redirect:/projects";
         }
         // Pernane kai oi listes pou mporei na einai null an den epilexthike kati.
-        useCaseService.updateUseCase(id, title, preconditions, mainFlow,
+        useCaseService.updateUseCase(id, projectId, title, preconditions, mainFlow,
                 alternativeFlow, postconditions, actorIds, crcCardIds);
         redirectAttributes.addFlashAttribute("successMessage", "Use case updated.");
         return "redirect:/projects/" + projectId + "/usecases/" + id;
@@ -140,7 +137,7 @@ public class UseCaseController {
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
-        useCaseService.deleteUseCase(id);
+        useCaseService.deleteUseCase(id, projectId);
         redirectAttributes.addFlashAttribute("successMessage", "Use case deleted.");
         return "redirect:/projects/" + projectId;
     }

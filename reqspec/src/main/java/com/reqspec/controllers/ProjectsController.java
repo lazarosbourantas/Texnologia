@@ -15,9 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-/**
- * Controller gia tis selides twn projects.
- */
+
 @Controller
 @RequestMapping("/projects")
 public class ProjectsController {
@@ -41,7 +39,6 @@ public class ProjectsController {
 
     @RequestMapping("/new")
     public String showCreateForm() {
-        // Aplws anoigei h forma gia neo project.
         return "projects/create";
     }
 

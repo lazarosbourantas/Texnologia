@@ -7,10 +7,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Controller gia login kai register.
- * Edw pernane oi auth formes.
- */
 @Controller
 public class AuthController {
 
@@ -37,7 +33,6 @@ public class AuthController {
 
     @RequestMapping("/register")
     public String showRegistrationForm() {
-        // Aplws anoigei th forma eggrafhs.
         return "auth/register";
     }
 
@@ -48,9 +43,7 @@ public class AuthController {
                                        @RequestParam String fullName,
                                        RedirectAttributes redirectAttributes) {
         try {
-            // O elegxos kai h eggrafh ginontai sto service.
             userService.registerUser(username, password, email, fullName);
-            // Flash message gia na fanei meta to redirect sto login.
             redirectAttributes.addFlashAttribute("successMessage",
                     "Account created! Please log in.");
             return "redirect:/login";

@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Controller gia actors mesa sto project.
- */
 @Controller
 @RequestMapping("/projects/{projectId}/actors")
 public class ActorController {
@@ -66,7 +63,7 @@ public class ActorController {
             return "redirect:/projects";
         }
         // Fortwnoume ton actor gia na gemisei h edit forma.
-        Actor actor = actorService.findActorById(id);
+        Actor actor = actorService.findActorByIdAndProject(id, projectId);
         model.addAttribute("actor", actor);
         // Kratame to projectId gia links kai submit.
         model.addAttribute("projectId", projectId);
@@ -85,7 +82,7 @@ public class ActorController {
         }
         // Meta ton elegxo kanoume update mono ta pedia ths formas.
         // H perigrafh einai optional, opote mporei na einai null.
-        actorService.updateActor(id, name, description);
+        actorService.updateActor(id, projectId, name, description);
         redirectAttributes.addFlashAttribute("successMessage", "Actor updated.");
         return "redirect:/projects/" + projectId;
     }
@@ -99,7 +96,7 @@ public class ActorController {
         if (!projectsService.isOwner(projectId, principal.getUsername())) {
             return "redirect:/projects";
         }
-        actorService.deleteActor(id);
+        actorService.deleteActor(id, projectId);
         redirectAttributes.addFlashAttribute("successMessage", "Actor deleted.");
         return "redirect:/projects/" + projectId;
     }

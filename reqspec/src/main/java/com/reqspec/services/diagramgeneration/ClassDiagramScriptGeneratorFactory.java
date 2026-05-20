@@ -1,22 +1,18 @@
 package com.reqspec.services.diagramgeneration;
 
 /**
- * Parameterized Factory for {@link ClassDiagramScriptGenerationStrategy}.
- * Instantiates the correct generator based on the requested tool name,
- * enabling runtime extensibility without modifying caller code.
+ * Parameterized Factory gia ClassDiagramScriptGenerationStrategy.
+ * Ftiaxnei ton swsto generator me vash to tool name pou zhththhke,
+ * wste na exoume runtime extensibility xwris allages ston caller code.
  */
 public class ClassDiagramScriptGeneratorFactory {
 
     private ClassDiagramScriptGeneratorFactory() {
-        // Utility class — not instantiable
+        // Utility class: den ginetai instantiate.
     }
 
     /**
-     * Creates the appropriate class diagram script generator for the given tool name.
-     *
-     * @param toolName the name of the diagram tool (e.g., "plantuml", "nomnoml")
-     * @return the matching {@link ClassDiagramScriptGenerationStrategy}
-     * @throws IllegalArgumentException if the tool name is not recognised
+     * Ftiaxnei ton katallhlo class diagram script generator gia to tool name.
      */
     public static ClassDiagramScriptGenerationStrategy createGenerator(String toolName) {
         return switch (toolName.toLowerCase()) {

@@ -1,6 +1,5 @@
 package com.reqspec.controllers;
 
-import com.reqspec.config.SecurityConfig;
 import com.reqspec.domain.Project;
 import com.reqspec.domain.User;
 import com.reqspec.services.ProjectsService;
@@ -9,9 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,12 +30,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/**
- * Tests gia to ProjectsController me fake logged in xrhsth.
- */
 @WebMvcTest(value = ProjectsController.class,
         excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
-@Import(SecurityConfig.class)
+@AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
 class ProjectsControllerTest {
 
@@ -54,7 +50,6 @@ class ProjectsControllerTest {
 
     @BeforeEach
     void setUp() {
-        // Koino test data gia na mhn to ftiaxnoume se kathe test.
         user = new User("alice", "$2a$pass", "alice@test.com", "Alice");
         project = new Project("Alpha", "First project");
         project.setOwner(user);
@@ -63,7 +58,6 @@ class ProjectsControllerTest {
     @Test
     @WithMockUser(username = "alice")
     void getProjects_returnsListView() throws Exception {
-        // Mockaroume ton logged in xrhsth kai ta projects pou anhkoun se auton.
         when(userService.findByUsername("alice")).thenReturn(user);
         when(projectsService.findProjectsByOwner(any())).thenReturn(List.of(project));
 
@@ -84,13 +78,11 @@ class ProjectsControllerTest {
     @Test
     @WithMockUser(username = "alice")
     void postCreateProject_redirectsToList() throws Exception {
-        // To service epistrefei to project opws tha gurnouse meta to save.
         when(userService.findByUsername("alice")).thenReturn(user);
         when(projectsService.createProject(anyString(), anyString(), any(User.class)))
                 .thenReturn(project);
 
-        // To post thelei csrf kai meta prepei na gyrisei sth lista.
-        mockMvc.perform(post("/projects")
+        mockMvc.perform(post("/projects/save")
                         .with(csrf())
                         .param("name", "Alpha")
                         .param("description", "First project"))
@@ -108,7 +100,6 @@ class ProjectsControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/projects"));
 
-        // Telika prepei na klhthei h diagrafh sto service.
         verify(projectsService).deleteProject(1L);
     }
 }

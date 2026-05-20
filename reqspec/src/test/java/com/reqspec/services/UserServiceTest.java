@@ -20,9 +20,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests gia UserService me mocked repository kai encoder.
- */
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 

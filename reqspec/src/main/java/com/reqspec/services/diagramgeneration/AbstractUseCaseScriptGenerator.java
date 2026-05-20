@@ -3,16 +3,16 @@ package com.reqspec.services.diagramgeneration;
 import com.reqspec.domain.Project;
 
 /**
- * Template Method base class for use case script generation.
- * Defines the fixed algorithmic skeleton: header → actors → use cases
- * → relationships → footer. Subclasses override each step to produce
- * tool-specific syntax.
+ * Bash Template Method class gia use case script generation.
+ * Orizei to stathero skeleton: header, actors, use cases,
+ * relationships kai footer. Oi subclasses kanoun override kathe vhma
+ * gia na paragei h kathe mia to tool-specific syntax.
  */
 public abstract class AbstractUseCaseScriptGenerator
         implements UseCaseScriptGenerationStrategy {
 
     /**
-     * Final template method — defines the generation order and cannot be overridden.
+     * Final template method: orizei th seira generation kai den ginetai override.
      */
     @Override
     public final String generateScript(Project project) {
@@ -26,27 +26,27 @@ public abstract class AbstractUseCaseScriptGenerator
     }
 
     /**
-     * Appends the tool-specific header (e.g., @startuml declaration, title).
+     * Prosthetei to tool-specific header, px @startuml declaration kai title.
      */
     protected abstract void appendHeader(StringBuilder script, Project project);
 
     /**
-     * Appends actor declarations.
+     * Prosthetei ta actor declarations.
      */
     protected abstract void appendActors(StringBuilder script, Project project);
 
     /**
-     * Appends use case declarations.
+     * Prosthetei ta use case declarations.
      */
     protected abstract void appendUseCases(StringBuilder script, Project project);
 
     /**
-     * Appends actor-to-use-case relationships.
+     * Prosthetei tis actor-to-use-case relationships.
      */
     protected abstract void appendRelationships(StringBuilder script, Project project);
 
     /**
-     * Appends the tool-specific footer (e.g., @enduml).
+     * Prosthetei to tool-specific footer, px @enduml.
      */
     protected abstract void appendFooter(StringBuilder script);
 }

@@ -10,9 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Controller gia profile tou xrhsth.
- */
 @Controller
 @RequestMapping("/profile")
 public class ProfileController {
@@ -25,9 +22,7 @@ public class ProfileController {
 
     @RequestMapping("")
     public String showProfile(@AuthenticationPrincipal UserDetails principal, Model model) {
-        // Pairnoume ton logged in xrhsth apo to principal.
         User user = userService.findByUsername(principal.getUsername());
-        // To view xreiazetai olo to User kai oxi mono username.
         model.addAttribute("user", user);
         return "users/profile";
     }
@@ -39,12 +34,10 @@ public class ProfileController {
                                  @RequestParam(required = false) String password,
                                  RedirectAttributes redirectAttributes) {
         try {
-            // To password mporei na einai keno.
-            // To service apofasizei an tha allaksei.
+            // To password mporei na einai keno, opote to service krataei to palio.
             userService.updateProfile(principal.getUsername(), email, fullName, password);
             redirectAttributes.addFlashAttribute("successMessage", "Profile updated successfully.");
         } catch (Exception e) {
-            // Kratame to error gia na fanei meta to redirect.
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/profile";

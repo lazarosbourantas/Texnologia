@@ -38,9 +38,13 @@ public class ActorService {
      * @throws IllegalArgumentException an den vrethei actor
      */
     public Actor findActorById(Long id) {
-        // An den uparxei actor, petame error apo edw.
         return actorRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Actor not found: " + id));
+    }
+
+    public Actor findActorByIdAndProject(Long id, Long projectId) {
+        return actorRepository.findByIdAndProjectId(id, projectId)
+                .orElseThrow(() -> new IllegalArgumentException("Actor not found in project: " + id));
     }
 
     /**
@@ -48,7 +52,6 @@ public class ActorService {
      */
     @Transactional
     public Actor createActor(String name, String description, Long projectId) {
-        // O actor prepei na sundethei me project prin swthei.
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found: " + projectId));
         Actor actor = new Actor(name, description);
@@ -61,9 +64,8 @@ public class ActorService {
      * Allazei onoma kai perigrafh tou actor.
      */
     @Transactional
-    public Actor updateActor(Long id, String name, String description) {
-        // Vriskoume ton palio actor kai allazoume ta pedia ths formas.
-        Actor actor = findActorById(id);
+    public Actor updateActor(Long id, Long projectId, String name, String description) {
+        Actor actor = findActorByIdAndProject(id, projectId);
         actor.setName(name);
         actor.setDescription(description);
         return actorRepository.save(actor);
@@ -74,17 +76,13 @@ public class ActorService {
      * Etsi den kollaei h vash me ta foreign keys.
      */
     @Transactional
-    public void deleteActor(Long id) {
+    public void deleteActor(Long id, Long projectId) {
         // Den ton diagrafoume kateutheian giati mporei na ton exoun use cases.
-        Actor actor = actorRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Actor not found: " + id));
-        // Vgazoume ton actor apo kathe use case pou ton xrhsimopoiei.
+        Actor actor = findActorByIdAndProject(id, projectId);
         for (UseCase useCase : actor.getUseCases()) {
             useCase.getActors().remove(actor);
         }
-        // Katharizei kai h lista tou actor gia na mh meinoun palies sxeseis.
         actor.getUseCases().clear();
-        // Meta ton katharismo twn sxesewn ginetai h kanonikh diagrafh.
         actorRepository.delete(actor);
     }
 }

@@ -3,15 +3,15 @@ package com.reqspec.services.diagramgeneration;
 import com.reqspec.domain.Project;
 
 /**
- * Template Method base class for class diagram script generation.
- * Defines the fixed algorithmic skeleton: header → class declarations
- * → relationships → footer. Subclasses override each step.
+ * Bash Template Method class gia class diagram script generation.
+ * Orizei to stathero skeleton: header, class declarations,
+ * relationships kai footer. Oi subclasses kanoun override kathe vhma.
  */
 public abstract class AbstractClassDiagramScriptGenerator
         implements ClassDiagramScriptGenerationStrategy {
 
     /**
-     * Final template method — defines the generation order and cannot be overridden.
+     * Final template method: orizei th seira generation kai den ginetai override.
      */
     @Override
     public final String generateScript(Project project) {
@@ -24,22 +24,22 @@ public abstract class AbstractClassDiagramScriptGenerator
     }
 
     /**
-     * Appends the tool-specific header (e.g., @startuml declaration, title).
+     * Prosthetei to tool-specific header, px @startuml declaration kai title.
      */
     protected abstract void appendHeader(StringBuilder script, Project project);
 
     /**
-     * Appends class declarations with responsibilities.
+     * Prosthetei ta class declarations mazi me responsibilities.
      */
     protected abstract void appendClasses(StringBuilder script, Project project);
 
     /**
-     * Appends collaboration relationships between classes.
+     * Prosthetei tis collaboration relationships metaksu classes.
      */
     protected abstract void appendRelationships(StringBuilder script, Project project);
 
     /**
-     * Appends the tool-specific footer.
+     * Prosthetei to tool-specific footer.
      */
     protected abstract void appendFooter(StringBuilder script);
 }

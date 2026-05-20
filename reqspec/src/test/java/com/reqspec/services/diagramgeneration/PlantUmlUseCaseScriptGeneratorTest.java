@@ -12,10 +12,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Tests gia tous diagram generators kai ta factories.
- * Xrhsimopoioume mikro project gia na elegxoume to script.
- */
 class PlantUmlUseCaseScriptGeneratorTest {
 
     private Project project;

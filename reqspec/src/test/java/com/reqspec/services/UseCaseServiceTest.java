@@ -1,5 +1,7 @@
 package com.reqspec.services;
 
+import com.reqspec.domain.Actor;
+import com.reqspec.domain.CRCCard;
 import com.reqspec.domain.Project;
 import com.reqspec.domain.UseCase;
 import com.reqspec.domain.User;
@@ -23,9 +25,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests gia UseCaseService me mocked repositories.
- */
 @ExtendWith(MockitoExtension.class)
 class UseCaseServiceTest {
 
@@ -49,7 +48,6 @@ class UseCaseServiceTest {
 
     @BeforeEach
     void setUp() {
-        // Koino project/use case gia na mhn epanalamvanetai setup.
         User owner = new User("alice", "pass", "alice@test.com", "Alice");
         project = new Project("Alpha", "desc");
         project.setOwner(owner);
@@ -63,7 +61,6 @@ class UseCaseServiceTest {
 
     @Test
     void createUseCase_persistsWithProject() {
-        // To project vrethike kai to save gurnaei to object pou tou dwsame.
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
         when(useCaseRepository.save(any(UseCase.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -74,6 +71,35 @@ class UseCaseServiceTest {
         // Shmantiko na sundethei me to project pou zhththike.
         assertThat(created.getProject()).isEqualTo(project);
         verify(useCaseRepository).save(any(UseCase.class));
+    }
+
+    @Test
+    void createUseCase_loadsActorsOnlyFromSameProject() {
+        Actor actor = new Actor("Customer", "Uses the system");
+        actor.setId(10L);
+        actor.setProject(project);
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(actorRepository.findByIdInAndProjectId(List.of(10L), 1L)).thenReturn(List.of(actor));
+        when(useCaseRepository.save(any(UseCase.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UseCase created = useCaseService.createUseCase("Login", "pre", "main", "alt", "post",
+                1L, List.of(10L));
+
+        assertThat(created.getActors()).containsExactly(actor);
+    }
+
+    @Test
+    void createUseCase_throwsWhenActorIsOutsideProject() {
+        Actor actor = new Actor("Customer", "Uses the system");
+        actor.setId(10L);
+        actor.setProject(project);
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(actorRepository.findByIdInAndProjectId(List.of(10L, 11L), 1L)).thenReturn(List.of(actor));
+
+        assertThatThrownBy(() -> useCaseService.createUseCase("Login", "pre", "main", "alt", "post",
+                1L, List.of(10L, 11L)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("actors");
     }
 
     @Test
@@ -98,14 +124,58 @@ class UseCaseServiceTest {
     }
 
     @Test
+    void updateUseCase_loadsActorsAndCRCCardsOnlyFromSameProject() {
+        Actor actor = new Actor("Customer", "Uses the system");
+        actor.setId(10L);
+        actor.setProject(project);
+        CRCCard card = new CRCCard("LoginController", "Handle login", "UserService");
+        card.setId(20L);
+        card.setProject(project);
+        when(useCaseRepository.findByIdAndProjectId(1L, 2L)).thenReturn(Optional.of(useCase));
+        when(actorRepository.findByIdInAndProjectId(List.of(10L), 2L)).thenReturn(List.of(actor));
+        when(crcCardRepository.findByIdInAndProjectId(List.of(20L), 2L)).thenReturn(List.of(card));
+        when(useCaseRepository.save(any(UseCase.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UseCase updated = useCaseService.updateUseCase(1L, 2L, "Updated", "pre", "main",
+                "alt", "post", List.of(10L), List.of(20L));
+
+        assertThat(updated.getActors()).containsExactly(actor);
+        assertThat(updated.getCrcCards()).containsExactly(card);
+    }
+
+    @Test
+    void updateUseCase_throwsWhenActorIsOutsideProject() {
+        when(useCaseRepository.findByIdAndProjectId(1L, 2L)).thenReturn(Optional.of(useCase));
+        when(actorRepository.findByIdInAndProjectId(List.of(10L), 2L)).thenReturn(List.of());
+
+        assertThatThrownBy(() -> useCaseService.updateUseCase(1L, 2L, "Updated", "pre", "main",
+                "alt", "post", List.of(10L), List.of()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("actors");
+    }
+
+    @Test
+    void updateUseCase_throwsWhenCRCCardIsOutsideProject() {
+        when(useCaseRepository.findByIdAndProjectId(1L, 2L)).thenReturn(Optional.of(useCase));
+        when(crcCardRepository.findByIdInAndProjectId(List.of(20L), 2L)).thenReturn(List.of());
+
+        assertThatThrownBy(() -> useCaseService.updateUseCase(1L, 2L, "Updated", "pre", "main",
+                "alt", "post", List.of(), List.of(20L)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("CRC cards");
+    }
+
+    @Test
     void deleteUseCase_callsRepository() {
-        useCaseService.deleteUseCase(1L);
-        verify(useCaseRepository).deleteById(1L);
+        when(useCaseRepository.findByIdAndProjectId(1L, 2L)).thenReturn(Optional.of(useCase));
+
+        useCaseService.deleteUseCase(1L, 2L);
+
+        verify(useCaseRepository).delete(useCase);
     }
 
     @Test
     void findUseCaseById_throwsWhenNotFound() {
-        // Empty Optional apo repository ginetai IllegalArgumentException sto service.
         when(useCaseRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCaseService.findUseCaseById(99L))

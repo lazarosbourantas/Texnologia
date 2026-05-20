@@ -38,9 +38,13 @@ public class CRCCardService {
      * @throws IllegalArgumentException an den vrethei card
      */
     public CRCCard findCRCCardById(Long id) {
-        // An den vrethei card, stamataei edw me error.
         return crcCardRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("CRC Card not found: " + id));
+    }
+
+    public CRCCard findCRCCardByIdAndProject(Long id, Long projectId) {
+        return crcCardRepository.findByIdAndProjectId(id, projectId)
+                .orElseThrow(() -> new IllegalArgumentException("CRC Card not found in project: " + id));
     }
 
     /**
@@ -49,7 +53,6 @@ public class CRCCardService {
     @Transactional
     public CRCCard createCRCCard(String className, String responsibilities,
                                   String collaborations, Long projectId) {
-        // Prwta vriskoume to project gia na mhn meinei card xwris owner project.
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new IllegalArgumentException("Project not found: " + projectId));
         CRCCard card = new CRCCard(className, responsibilities, collaborations);
@@ -62,10 +65,9 @@ public class CRCCardService {
      * Allazei ta stoixeia tou CRC card.
      */
     @Transactional
-    public CRCCard updateCRCCard(Long id, String className, String responsibilities,
+    public CRCCard updateCRCCard(Long id, Long projectId, String className, String responsibilities,
                                   String collaborations) {
-        // Pairnoume to uparxon card kai meta allazoume mono ta pedia ths formas.
-        CRCCard card = findCRCCardById(id);
+        CRCCard card = findCRCCardByIdAndProject(id, projectId);
         card.setClassName(className);
         card.setResponsibilities(responsibilities);
         card.setCollaborations(collaborations);
@@ -77,17 +79,13 @@ public class CRCCardService {
      * Etsi den kollaei h vash me ta foreign keys.
      */
     @Transactional
-    public void deleteCRCCard(Long id) {
+    public void deleteCRCCard(Long id, Long projectId) {
         // Den xrhsimopoioume deleteById giati prepei prwta na kopoun oi sxeseis.
-        CRCCard card = crcCardRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("CRC Card not found: " + id));
-        // To card mporei na einai se polla use cases, opote to bgazoume apo ola.
+        CRCCard card = findCRCCardByIdAndProject(id, projectId);
         for (UseCase useCase : card.getUseCases()) {
             useCase.getCrcCards().remove(card);
         }
-        // Katharizoume kai thn alli meria ths sxeshs prin th diagrafh.
         card.getUseCases().clear();
-        // Twra pou den exei sxeseis, mporei na diagraftei kathara.
         crcCardRepository.delete(card);
     }
 }

@@ -51,7 +51,6 @@ public class UserService implements UserDetailsService {
         }
         // Den swzoume pote to raw password opws hrthe apo th forma.
         User user = new User(username, passwordEncoder.encode(rawPassword), email, fullName);
-        // Edw apo8hkeuetai o kainourios xrhsths.
         return userRepository.save(user);
     }
 
@@ -72,7 +71,6 @@ public class UserService implements UserDetailsService {
         if (newRawPassword != null && !newRawPassword.isBlank()) {
             user.setPassword(passwordEncoder.encode(newRawPassword));
         }
-        // Swzoume ton idio xrhsth me ta nea stoixeia.
         return userRepository.save(user);
     }
 

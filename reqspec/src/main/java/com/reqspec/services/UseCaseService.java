@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -54,6 +55,11 @@ public class UseCaseService {
                 .orElseThrow(() -> new IllegalArgumentException("Use case not found: " + id));
     }
 
+    public UseCase findUseCaseByIdAndProject(Long id, Long projectId) {
+        return useCaseRepository.findByIdAndProjectId(id, projectId)
+                .orElseThrow(() -> new IllegalArgumentException("Use case not found in project: " + id));
+    }
+
     /**
      * Ftiaxnei neo use case kai an exei actors tous vazei.
      */
@@ -70,11 +76,7 @@ public class UseCaseService {
         useCase.setAlternativeFlow(alternativeFlow);
         useCase.setPostconditions(postconditions);
         useCase.setProject(project);
-        // Oi actors einai proairetikoi, opote tous vazoume mono an h list exei kati.
-        if (actorIds != null && !actorIds.isEmpty()) {
-            List<Actor> actors = actorRepository.findAllById(actorIds);
-            useCase.setActors(new ArrayList<>(actors));
-        }
+        useCase.setActors(loadActorsForProject(actorIds, projectId));
         return useCaseRepository.save(useCase);
     }
 
@@ -82,10 +84,10 @@ public class UseCaseService {
      * Allazei ta stoixeia kai ksana-vazei actors kai CRC cards.
      */
     @Transactional
-    public UseCase updateUseCase(Long id, String title, String preconditions, String mainFlow,
+    public UseCase updateUseCase(Long id, Long projectId, String title, String preconditions, String mainFlow,
                                   String alternativeFlow, String postconditions,
                                   List<Long> actorIds, List<Long> crcCardIds) {
-        UseCase useCase = findUseCaseById(id);
+        UseCase useCase = findUseCaseByIdAndProject(id, projectId);
         useCase.setTitle(title);
         useCase.setPreconditions(preconditions);
         useCase.setMainFlow(mainFlow);
@@ -93,25 +95,46 @@ public class UseCaseService {
         useCase.setPostconditions(postconditions);
 
         // Edw kanoume replace tous actors, oxi prosthikh panw stous palious.
-        List<Actor> actors = (actorIds != null && !actorIds.isEmpty())
-                ? actorRepository.findAllById(actorIds)
-                : new ArrayList<>();
-        useCase.setActors(new ArrayList<>(actors));
+        useCase.setActors(loadActorsForProject(actorIds, projectId));
 
         // To idio kai gia ta CRC cards, adeia list an den dialeksei kati o xrhsths.
-        List<CRCCard> crcCards = (crcCardIds != null && !crcCardIds.isEmpty())
-                ? crcCardRepository.findAllById(crcCardIds)
-                : new ArrayList<>();
-        useCase.setCrcCards(new ArrayList<>(crcCards));
+        useCase.setCrcCards(loadCRCCardsForProject(crcCardIds, projectId));
 
         return useCaseRepository.save(useCase);
+    }
+
+    private List<Actor> loadActorsForProject(List<Long> actorIds, Long projectId) {
+        if (actorIds == null || actorIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> requestedIds = new ArrayList<>(new LinkedHashSet<>(actorIds));
+        // Fortwnoume me id kai projectId gia na mhn sundethei actor apo allo project.
+        List<Actor> actors = actorRepository.findByIdInAndProjectId(requestedIds, projectId);
+        if (actors.size() != requestedIds.size()) {
+            throw new IllegalArgumentException("Some actors were not found in project: " + projectId);
+        }
+        return new ArrayList<>(actors);
+    }
+
+    private List<CRCCard> loadCRCCardsForProject(List<Long> crcCardIds, Long projectId) {
+        if (crcCardIds == null || crcCardIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> requestedIds = new ArrayList<>(new LinkedHashSet<>(crcCardIds));
+        // Kai ta CRC cards prepei na anhkoun sto idio project me to use case.
+        List<CRCCard> crcCards = crcCardRepository.findByIdInAndProjectId(requestedIds, projectId);
+        if (crcCards.size() != requestedIds.size()) {
+            throw new IllegalArgumentException("Some CRC cards were not found in project: " + projectId);
+        }
+        return new ArrayList<>(crcCards);
     }
 
     /**
      * Diagrafh use case me vash to id.
      */
     @Transactional
-    public void deleteUseCase(Long id) {
-        useCaseRepository.deleteById(id);
+    public void deleteUseCase(Long id, Long projectId) {
+        UseCase useCase = findUseCaseByIdAndProject(id, projectId);
+        useCaseRepository.delete(useCase);
     }
 }
